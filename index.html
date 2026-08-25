@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a0f18">
+<title>Football Director</title>
+<style>
+:root{--bg:#070b12;--panel:#101722;--panel2:#151e2b;--line:#263244;--txt:#f4f7fb;--muted:#91a0b5;--accent:#35d07f;--warn:#ffbf4d;--danger:#ff5c6c;--blue:#54a8ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% -20%,#18263b 0,#070b12 42%);color:var(--txt);font:14px/1.4 Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,input,select{font:inherit}button{border:0;color:var(--txt);background:#202c3d;border-radius:12px;padding:11px 14px;font-weight:700;cursor:pointer}button:hover{filter:brightness(1.12)}button.primary{background:var(--accent);color:#06120b}button.danger{background:#5a202b}button.ghost{background:transparent;border:1px solid var(--line)}button.small{padding:7px 9px;border-radius:9px;font-size:12px}
+.app{min-height:100vh;padding-bottom:78px}.top{position:sticky;top:0;z-index:10;background:rgba(7,11,18,.92);backdrop-filter:blur(18px);border-bottom:1px solid var(--line);padding:12px 14px}.toprow{display:flex;align-items:center;justify-content:space-between;gap:10px}.brand{font-size:18px;font-weight:900}.clubmini{color:var(--muted);font-size:12px}.money{font-weight:900}.content{max-width:1050px;margin:auto;padding:14px}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.card{background:linear-gradient(180deg,rgba(21,30,43,.96),rgba(13,19,29,.96));border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:0 8px 30px #0003}.metric .label{color:var(--muted);font-size:12px}.metric .value{font-size:23px;font-weight:900;margin-top:3px}.metric .sub{font-size:11px;color:var(--muted);margin-top:4px}.section{margin-top:14px}.section h2{font-size:16px;margin:0 0 9px}.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.stack{display:flex;flex-direction:column;gap:9px}.pill{display:inline-flex;align-items:center;gap:5px;border-radius:99px;padding:4px 8px;background:#1b2636;color:#c8d3e1;font-size:11px}.good{color:var(--accent)}.bad{color:var(--danger)}.warn{color:var(--warn)}.muted{color:var(--muted)}.tabs{display:flex;gap:7px;overflow:auto;padding-bottom:2px}.tabs button{white-space:nowrap}.tabs button.active{background:var(--accent);color:#06120b}.bottom{position:fixed;bottom:0;left:0;right:0;z-index:20;background:rgba(10,15,24,.96);backdrop-filter:blur(18px);border-top:1px solid var(--line);display:flex;justify-content:center}.nav{width:min(1050px,100%);display:grid;grid-template-columns:repeat(6,1fr)}.nav button{background:transparent;border-radius:0;padding:9px 4px;color:var(--muted);font-size:11px}.nav button.active{color:var(--accent)}.nav b{display:block;font-size:17px;margin-bottom:2px}.list{display:flex;flex-direction:column;gap:7px}.item{background:#121b28;border:1px solid #223047;border-radius:13px;padding:11px}.avatar{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;background:#26364c;font-weight:900}.player{display:flex;align-items:center;gap:10px}.grow{flex:1}.bar{height:7px;border-radius:99px;background:#263244;overflow:hidden}.bar i{display:block;height:100%;background:var(--accent)}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.table{width:100%;border-collapse:collapse}.table th,.table td{text-align:left;padding:8px;border-bottom:1px solid #202c3d;font-size:12px}.table th{color:var(--muted);font-weight:700}.modal{position:fixed;inset:0;background:#0009;z-index:50;display:none;align-items:flex-end;justify-content:center}.modal.open{display:flex}.sheet{width:min(720px,100%);max-height:88vh;overflow:auto;background:#0e1622;border:1px solid var(--line);border-radius:20px 20px 0 0;padding:16px}.sheet h2{margin:0 0 5px}.choice{display:block;width:100%;text-align:left;margin-top:8px;background:#172233}.input{width:100%;background:#0a111c;border:1px solid var(--line);color:var(--txt);padding:11px;border-radius:10px}.notice{border-left:3px solid var(--accent);padding-left:10px}.news{font-size:12px}.logo{font-size:25px}.chart{height:130px;display:flex;align-items:end;gap:5px;padding:8px 0}.barcol{flex:1;background:linear-gradient(180deg,var(--blue),#263b58);border-radius:5px 5px 2px 2px;min-height:5px}.smalltext{font-size:11px}.hide{display:none}@media(max-width:700px){.grid{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}.three{grid-template-columns:1fr 1fr}.content{padding:10px}.metric .value{font-size:20px}.top{padding-top:max(10px,env(safe-area-inset-top))}.bottom{padding-bottom:env(safe-area-inset-bottom)}}@media(min-width:900px){.bottom{position:sticky;top:calc(100vh - 62px);bottom:auto}.app{padding-bottom:0}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="modal" class="modal"><div id="sheet" class="sheet"></div></div>
+<script>
+const clubs=[
+["Manchester City","Premier League","England",900,4.0],["Liverpool","Premier League","England",780,3.7],["Arsenal","Premier League","England",760,3.6],["Chelsea","Premier League","England",700,3.3],
+["Manchester United","Premier League","England",720,3.4],["Tottenham","Premier League","England",560,2.8],
+["Real Madrid","La Liga","Spain",1050,4.3],["Barcelona","La Liga","Spain",900,4.0],["Atlético Madrid","La Liga","Spain",650,3.4],["Sevilla","La Liga","Spain",300,2.4],
+["Bayern Munich","Bundesliga","Germany",900,4.1],["Dortmund","Bundesliga","Germany",550,3.4],["Leverkusen","Bundesliga","Germany",500,3.3],["RB Leipzig","Bundesliga","Germany",430,3.0],
+["Inter","Serie A","Italy",650,3.5],["AC Milan","Serie A","Italy",620,3.4],["Juventus","Serie A","Italy",700,3.6],["Napoli","Serie A","Italy",500,3.1],
+["PSG","Ligue 1","France",900,4.0],["Marseille","Ligue 1","France",380,2.7]
+];
+const names=["Erling Haaland","Kylian Mbappé","Jude Bellingham","Vinícius Júnior","Mohamed Salah","Harry Kane","Lamine Yamal","Bukayo Saka","Kevin De Bruyne","Rodri","Florian Wirtz","Jamal Musiala","Victor Osimhen","Lautaro Martínez","Rafael Leão","Khvicha Kvaratskhelia","Pedri","Federico Valverde","William Saliba","Virgil van Dijk","Declan Rice","Martin Ødegaard","Phil Foden","Cole Palmer","Nico Williams","Rasmus Højlund","Benjamin Šeško","Alejandro Garnacho","Warren Zaïre-Emery","Endrick","Xavi Simons","Micky van de Ven","Theo Hernández","Achraf Hakimi","Mike Maignan","Donnarumma","Alisson","Courtois","Ederson","Jan Oblak"];
+const positions=["ST","LW","RW","CAM","CM","DM","CB","LB","RB","GK"];
+const first=["Alex","Noah","Liam","Elias","Leo","Milan","Lucas","Oscar","Mateo","Arthur","Felix","Adam","Emil","Nico","Theo","Hugo","Max","Daniel","Jonas","Sami"];
+const last=["Andersen","Nielsen","Hansen","Jensen","Larsen","Müller","Rossi","Silva","Garcia","Martin","Kovac","Petrov","Santos","Costa","Berg","Novak","Bakker","Dubois","Moretti","Khan"];
+const managers=["Pep Guardiola","Jürgen Klopp","Mikel Arteta","Carlo Ancelotti","Xabi Alonso","Simone Inzaghi","Vincent Kompany","Luis Enrique","Thierry Henry","Roberto De Zerbi"];
+const philosophies=["Possession","High Press","Counter Attack","Balanced","Defensive"];
+let S=null;
+function money(n){return "€"+(Math.round(n)/1).toLocaleString("da-DK")+"m"}
+function pct(n){return Math.round(n)+"%"}
+function id(){return Math.random().toString(36).slice(2,9)}
+function seededPlayers(){
+ let p=[]; names.forEach((n,i)=>p.push({id:id(),name:n,pos:positions[i%positions.length],age:20+(i%12),ovr:82+(i%10),pot:85+(i%13),value:35+i*4,wage:.35+i*.03,club:i<20?clubs[i%20][0]:"Free",contract:1+(i%5),moral:70+(i%28)}));
+ for(let i=0;i<160;i++)p.push({id:id(),name:first[i%20]+" "+last[(i*7)%20],pos:positions[i%10],age:17+(i%17),ovr:58+(i%27),pot:65+(i%35),value:2+(i%38),wage:.03+(i%18)/100,club:clubs[(i+5)%clubs.length][0],contract:1+(i%5),moral:55+(i%40)});
+ return p;
+}
+function newGame(clubName){
+ const c=clubs.find(x=>x[0]===clubName)||clubs[0];
+ S={version:1,date:new Date(2026,6,1),season:2026,club:c[0],league:c[1],country:c[2],clubValue:c[3],rating:c[4],cash:c[3]*.13,transferBudget:c[3]*.08,wageBudget:c[3]*.045,wages:c[3]*.035,philosophy:"Balanced",manager:managers[clubs.findIndex(x=>x[0]===c[0])%managers.length],managerQuality:82,boardTrust:78,fan:74,prestige:Math.round(c[4]*20),stadium:50000+Math.round(c[3]*20),stadiumLevel:3,training:3,academy:3,merch:2,sponsor:c[3]*.025,scout:3,players:[],watch:[],inbox:[],news:[],staff:[{role:"Sporting Director",name:"Martin Weber",quality:82,salary:.12},{role:"Head Scout",name:"João Mendes",quality:78,salary:.08},{role:"Medical Director",name:"Dr. Elena Rossi",quality:80,salary:.09}],standings:[],history:[],finance:[],rivalMood:{},ownerMode:true,goal:"Qualify for Europe",day:1,autoSave:true};
+ const all=seededPlayers(); S.players=all.filter(p=>p.club===c[0]); if(S.players.length<16) S.players=all.filter(p=>p.club==="Free").slice(0,20);
+ S.allPlayers=all; generateTable(); addNews("Ny sæson","Bestyrelsen har godkendt dit projekt. Målet er "+S.goal+".");
+ addInbox("Velkommen","Du er nu øverste beslutningstager i "+S.club+". Gennemgå økonomien og truppen.");
+ save(); render();
+}
+function save(){localStorage.setItem("footballDirectorSave",JSON.stringify(S))}
+function load(){try{S=JSON.parse(localStorage.getItem("footballDirectorSave"));return !!S}catch(e){return false}}
+function addNews(t,b){S.news.unshift({d:fmtDate(),t,b});S.news=S.news.slice(0,30)}
+function addInbox(t,b,priority="normal"){S.inbox.unshift({id:id(),t,b,priority,read:false})}
+function fmtDate(){return S.date.toLocaleDateString("da-DK",{day:"numeric",month:"short"})}
+function daysInMonth(y,m){return new Date(y,m+1,0).getDate()}
+function advance(days=1){
+ for(let i=0;i<days;i++){S.day++;S.date.setDate(S.date.getDate()+1);daily();}
+ if(S.autoSave)save();render();
+}
+function daily(){
+ if(S.day%30===0){S.cash+=S.sponsor/12; S.cash-=S.wages/12; S.finance.push({m:fmtDate(),cash:S.cash}); if(S.cash<0)addInbox("Likviditetsalarm","Kassen er negativ. Du bør sælge spillere, hente kapital eller skære i udgifter.","urgent");}
+ if(Math.random()<.045)addRandomEvent();
+ if(S.day%7===0)simulateMatch();
+ if(S.date.getMonth()===5 && S.date.getDate()===30) endSeason();
+}
+function simulateMatch(){
+ const opponent=clubs.filter(c=>c[1]===S.league&&c[0]!==S.club)[Math.floor(Math.random()*Math.max(1,clubs.filter(c=>c[1]===S.league&&c[0]!==S.club).length))];
+ const strength=S.rating*20 + S.managerQuality*.25 + S.fan*.1 + S.training*3 + (Math.random()*25-12);
+ const opp=(opponent?opponent[4]*20:60)+Math.random()*25;
+ let gf=Math.max(0,Math.round((strength/32)+(Math.random()*2)-2.3)),ga=Math.max(0,Math.round((opp/32)+(Math.random()*2)-2.3));
+ const result=gf>ga?"V":"gf===ga?"U":"T";
+ const row=S.standings.find(x=>x.club===S.club); if(row){row.p+=result==="V"?3:result==="U"?1:0;row.w+=result==="V"?1:0;row.d+=result==="U"?1:0;row.l+=result==="T"?1:0;row.gf+=gf;row.ga+=ga}
+ S.boardTrust=Math.max(0,Math.min(100,S.boardTrust+(result==="V"?1:result==="T"?-1:0))); S.fan=Math.max(0,Math.min(100,S.fan+(result==="V"?2:result==="T"?-2:0)));
+ addNews("Kampdag",`${S.club} ${gf}-${ga} ${opponent?opponent[0]:"opponenten"}.`);
+ if(Math.random()<.18)addInbox("Bestyrelsesopdatering",`Resultatet ${gf}-${ga} påvirker bestyrelsens tillid. Nuværende tillid: ${S.boardTrust}%.`);
+}
+function generateTable(){
+ const league=clubs.filter(c=>c[1]===S.league); S.standings=league.map(c=>({club:c[0],p:0,w:0,d:0,l:0,gf:0,ga:0}));
+ S.standings.forEach(x=>{x.p=Math.floor(Math.random()*22);x.w=Math.floor(x.p/3);x.d=Math.floor(Math.random()*4);x.l=5;});
+ const me=S.standings.find(x=>x.club===S.club);if(me)me.p=31;
+}
+function endSeason(){
+ S.history.push({season:S.season,club:S.club,position:getPosition(),cash:S.cash,trust:S.boardTrust});
+ const pos=getPosition(); const prize=Math.max(3,(10-pos)*5);S.cash+=prize;S.transferBudget+=prize*.45;
+ S.season++;S.date=new Date(S.season,6,1);S.day=1;
+ S.rating=Math.max(1,S.rating+(pos<=3?.15:pos>=7?-.12:.03)); S.clubValue*=1+(pos<=3?.12:.03);
+ S.boardTrust=Math.max(30,Math.min(100,S.boardTrust+(pos<=4?8:-10))); S.fan=Math.max(20,Math.min(100,S.fan+(pos<=4?8:-8)));
+ generateTable(); addNews("Ny sæson",`Sæsonen er afsluttet som nr. ${pos}. Præmiepenge: ${money(prize)}. Ny sæson ${S.season}/${String(S.season+1).slice(2)}.`);
+ addInbox("Sæsonreview",`Bestyrelsen vurderer sæsonen. Slutplacering: ${pos}. Nyttigt budget er klar.`);
+}
+function getPosition(){return [...S.standings].sort((a,b)=>b.p-a.p).findIndex(x=>x.club===S.club)+1}
+function addRandomEvent(){
+ const events=[
+  ["Sponsorproblem","En sponsor vil genforhandle efter dårlig eksponering.","cash"],
+  ["Talent gennembrud","En ung spiller har imponeret i reserveholdet. Markedsværdien stiger.","player"],
+  ["Fanprotest","En gruppe fans kritiserer billetpriserne.","fan"],
+  ["Agent ringer","En agent tilbyder dig en spiller, som måske er undervurderet.","transfer"],
+  ["Skade","En vigtig spiller bliver meldt ude i flere uger.","player"]
+ ];
+ const e=events[Math.floor(Math.random()*events.length)]; addInbox(e[0],e[1],"normal");
+}
+function spend(type){
+ const costs={stadium:35,training:18,academy:22,merch:12}; const cost=costs[type];
+ if(S.cash<cost)return toast("Ikke nok kontanter");
+ S.cash-=cost; S[type==="stadium"?"stadiumLevel":type]=Math.min(5,(S[type==="stadium"?"stadiumLevel":type]||1)+1);
+ if(type==="stadium")S.stadium+=10000;
+ if(type==="training")S.rating+=.12;
+ if(type==="academy")S.scout+=.2;
+ if(type==="merch")S.sponsor*=1.06;
+ addNews("Investering",`Investering i ${type} kostede ${money(cost)}.`);
+ save();render();
+}
+function transferSearch(q=""){
+ const list=S.allPlayers.filter(p=>p.club!==S.club && (!q||p.name.toLowerCase().includes(q.toLowerCase())||p.pos.toLowerCase().includes(q.toLowerCase()))).sort((a,b)=>b.ovr-a.ovr).slice(0,30);
+ return list;
+}
+function buyPlayer(p){
+ if(S.transferBudget<p.value)return toast("Transferbudgettet er for lavt.");
+ const fee=Math.round(p.value*1.05*10)/10;
+ if(S.transferBudget<fee)return toast("Du har ikke råd til dette bud.");
+ S.transferBudget-=fee; S.cash-=fee*.25; p.club=S.club;p.contract=4;p.moral=80;S.players.push(p);S.wages+=p.wage;
+ addNews("Transfer gennemført",`${p.name} er købt for ${money(fee)}.`);
+ addInbox("Ny spiller","Du har hentet "+p.name+". Fans og manager forventer nu, at investeringen giver mening.");
+ save();render();
+}
+function sellPlayer(p){
+ const fee=Math.round(p.value*(.9+.25*Math.random())*10)/10; S.cash+=fee*.7;S.transferBudget+=fee*.3;S.wages-=p.wage;S.players=S.players.filter(x=>x.id!==p.id);p.club="Sold";
+ addNews("Salg gennemført",`${p.name} solgt for ${money(fee)}.`);
+ save();render();
+}
+function offerContract(p){
+ const base=p.wage;openModal(`<h2>Kontrakt: ${p.name}</h2><p class="muted">Nuværende løn ${money(base)}m/år. Spilleren er ${p.age} år og vurderet til ${p.ovr}.</p><input id="cw" class="input" type="number" step=".01" value="${(base*1.12).toFixed(2)}"><button class="primary" style="width:100%;margin-top:9px" onclick="doContract('${p.id}')">Tilbyd kontrakt</button>`)}
+function doContract(pid){const p=S.players.find(x=>x.id===pid),w=+document.getElementById("cw").value;if(!p)return;if(w>p.wage*1.08||p.moral>85){p.wage=w;p.contract=4;S.wages+=w-(p.wage-w);closeModal();toast("Kontrakten er accepteret.");save();render()}else toast("Spilleren afviser tilbuddet.");}
+function openModal(html){document.getElementById("sheet").innerHTML=html;document.getElementById("modal").classList.add("open")}
+function closeModal(){document.getElementById("modal").classList.remove("open")}
+document.getElementById("modal").addEventListener("click",e=>{if(e.target.id==="modal")closeModal()});
+function toast(t){const x=document.createElement("div");x.textContent=t;x.style="position:fixed;left:50%;bottom:88px;transform:translateX(-50%);background:#f4f7fb;color:#071019;padding:10px 14px;border-radius:12px;font-weight:800;z-index:100";document.body.appendChild(x);setTimeout(()=>x.remove(),1800)}
+function dialogue(type){
+ let text="";
+ if(type==="manager")text=`<h2>Samtale med ${S.manager}</h2><p class="muted">Manageren vil diskutere retningen for klubben.</p><button class="choice" onclick="dialogResult('support')">"Jeg bakker dig fuldt op. Byg holdet omkring din filosofi."</button><button class="choice" onclick="dialogResult('pressure')">"Jeg forventer resultater. Vi skal i Europa."</button><button class="choice" onclick="dialogResult('budget')">"Fortæl mig præcis, hvilken position der mangler."</button>`;
+ if(type==="board")text=`<h2>Bestyrelsesmøde</h2><p>Bestyrelsestillid: <b>${S.boardTrust}%</b></p><button class="choice" onclick="dialogResult('honest')">"Vi er ikke i mål endnu, men strategien virker."</button><button class="choice" onclick="dialogResult('bold')">"Giv mig større budget. Jeg lover en markant forbedring."</button><button class="choice" onclick="dialogResult('save')">"Vi skal være økonomisk disciplinære først."</button>`;
+ if(type==="player"){let p=S.players[Math.floor(Math.random()*S.players.length)];text=`<h2>${p.name} vil tale med dig</h2><p>${p.age} år · ${p.pos} · moral ${p.moral}% · kontrakt ${p.contract} år</p><button class="choice" onclick="playerTalk('${p.id}',1)">"Du er vigtig for projektet."</button><button class="choice" onclick="playerTalk('${p.id}',2)">"Hvis du vil spille mere, må du konkurrere."</button><button class="choice" onclick="playerTalk('${p.id}',3)">"Lad os tale om en ny kontrakt."</button>`}
+ if(type==="media")text=`<h2>Pressemøde</h2><button class="choice" onclick="dialogResult('media1')">"Vi køber kun spillere, der passer til projektet."</button><button class="choice" onclick="dialogResult('media2')">"Vi er her for at vinde. Intet mindre."</button><button class="choice" onclick="dialogResult('media3')">"Jeg kommenterer ikke på konkrete spillere."</button>`;
+ openModal(text);
+}
+function dialogResult(k){let d={support:[4,3,"Manageren føler sig bakket op."],pressure:[-2,2,"Presset er tydeligt. Manageren ved, at resultater tæller."],budget:[1,1,"Manageren sender dig en positionsrapport."],honest:[3,2,"Bestyrelsen værdsætter ærligheden."],bold:[-3,3,"Bestyrelsen vil holde dig op på løftet."],save:[4,-1,"Bestyrelsen er tilfreds med disciplinen."],media1:[1,1,"Medierne kalder strategien langsigtet."],media2:[-1,2,"Overskriften er: 'Direktøren lover trofæer'."],media3:[2,0,"Du undgår at fodre rygterne."]}[k]||[0,0,"Samtalen er afsluttet."];S.boardTrust=Math.max(0,Math.min(100,S.boardTrust+d[0]));S.fan=Math.max(0,Math.min(100,S.fan+d[1]));addNews("Samtale",d[2]);closeModal();save();render()}
+function playerTalk(pid,k){let p=S.players.find(x=>x.id===pid);if(!p)return;if(k===1)p.moral=Math.min(100,p.moral+8);if(k===2)p.moral=Math.max(0,p.moral-3);if(k===3){closeModal();offerContract(p);return}addNews("Spillersamtale",`${p.name}: samtalen ændrede moral til ${p.moral}%.`);closeModal();save();render()}
+function inbox(){let unread=S.inbox.filter(x=>!x.read).length;openModal(`<h2>Indbakke <span class="pill">${unread} ulæste</span></h2><div class="list">${S.inbox.slice(0,20).map(x=>`<div class="item ${x.priority==="urgent"?"bad":""}" onclick="readMail('${x.id}')"><b>${x.t}</b><div class="muted smalltext">${x.b}</div></div>`).join("")||"<p class=muted>Ingen beskeder.</p>"}</div><button class="ghost" style="width:100%;margin-top:10px" onclick="S.inbox=[];closeModal();save();render()">Ryd indbakke</button>`)}
+function readMail(i){let x=S.inbox.find(a=>a.id===i);if(x)x.read=true;save();inbox()}
+function render(){
+ if(!S){return renderStart()}
+ const page=window.page||"home";const unread=S.inbox.filter(x=>!x.read).length;
+ document.getElementById("app").innerHTML=`<div class=app><header class=top><div class=toprow><div><div class=brand>⚽ Football Director</div><div class=clubmini>${S.club} · ${S.league} · Sæson ${S.season}/${String(S.season+1).slice(2)}</div></div><div class=money>${money(S.cash)} <button class=small onclick=inbox()>✉ ${unread}</button></div></div></header><main class=content>${pageHtml(page)}</main><div class=bottom><nav class=nav>${nav("home","⌂","Hjem")}${nav("squad","👥","Trup")}${nav("transfers","↗","Transfer")}${nav("finance","€","Finans")}${nav("club","◆","Klub")}${nav("league","🏆","Liga")}</nav></div></div>`;
+}
+function nav(p,i,t){return `<button class="${(window.page||"home")===p?"active":""}" onclick="window.page='${p}';render()"><b>${i}</b>${t}</button>`}
+function pageHtml(p){if(p==="home")return home();if(p==="squad")return squad();if(p==="transfers")return transfers();if(p==="finance")return finance();if(p==="club")return club();return league()}
+function home(){
+ const pos=getPosition(),next=7-(S.day%7||7);
+ return `<div class=grid><div class="card metric"><div class=label>Kontanter</div><div class=value>${money(S.cash)}</div><div class=sub>Reserve: ${money(S.clubValue*.03)}</div></div><div class="card metric"><div class=label>Transferbudget</div><div class=value>${money(S.transferBudget)}</div><div class=sub>Løn: ${money(S.wages)} / ${money(S.wageBudget)}</div></div><div class="card metric"><div class=label>Bestyrelse</div><div class=value>${pct(S.boardTrust)}</div><div class=sub>${S.goal}</div></div><div class="card metric"><div class=label>Ligaplacering</div><div class=value>#${pos}</div><div class=sub>${S.fan}% fan satisfaction</div></div></div>
+ <div class=section><div class=card><div class=row><div><h2>⏩ Simulation</h2><div class=muted>Dato: ${fmtDate()} · næste kamp om ca. ${next} dage</div></div><button class=primary onclick="advance(${next})">Spring til næste kamp</button></div><div class=tabs style="margin-top:12px"><button onclick="advance(1)">+1 dag</button><button onclick="advance(7)">+1 uge</button><button onclick="advance(30)">+1 måned</button><button onclick="dialogue('board')">Bestyrelse</button><button onclick="dialogue('manager')">Manager</button></div></div></div>
+ <div class=section><div class=two><div class=card><h2>Din stab</h2><div class=list>${S.staff.map(x=>`<div class=item><div class=row><b>${x.role}</b><span class=pill>${x.quality} OVR</span></div><div class=muted>${x.name} · ${money(x.salary)}m/år</div></div>`).join("")}</div></div><div class=card><h2>Rådgiver-feed</h2><div class=list><div class=item>💼 <b>Økonomichef:</b> ${S.cash<S.clubValue*.05?"Likviditeten bør styrkes.":"Likviditeten er sund."}</div><div class=item>🔎 <b>SD:</b> Kig efter kontraktudløb og spillere under markedsværdi.</div><div class=item>🎙️ <b>PR:</b> Fanerne reagerer positivt på synlige investeringer.</div></div></div></div></div>
+ <div class=section><div class=card><div class=row><h2>Seneste nyheder</h2><button class=small onclick="dialogue('media')">Pressemøde</button></div><div class=list>${S.news.slice(0,5).map(n=>`<div class=news><b>${n.t}</b> <span class=muted>${n.d}</span><br>${n.b}</div>`).join("")}</div></div></div>`;
+}
+function squad(){
+ return `<div class=card><div class=row><div><h2>Trup · ${S.players.length} spillere</h2><div class=muted>Kontrakter, moral og markedsværdi</div></div><button class=primary onclick="dialogue('player')">Spillersamtale</button></div></div><div class=section list>${S.players.sort((a,b)=>b.ovr-a.ovr).map(p=>`<div class=item><div class=player><div class=avatar>${p.pos}</div><div class=grow><b>${p.name}</b><div class=muted>${p.age} år · ${p.contract} år · ${money(p.value)}m</div><div class=bar><i style="width:${p.moral}%"></i></div></div><div style=text-align:right><b>${p.ovr}</b><div class=muted>€${p.wage.toFixed(2)}m</div></div></div><div class=tabs style="margin-top:8px"><button class=small onclick="offerContract(S.players.find(x=>x.id==='${p.id}'))">Forhandl</button><button class="small danger" onclick="sellPlayer(S.players.find(x=>x.id==='${p.id}'))">Sæt til salg</button></div></div>`).join("")}</div>`;
+}
+function transfers(){
+ const list=transferSearch();
+ return `<div class=card><div class=row><div><h2>Transfermarked</h2><div class=muted>Budget ${money(S.transferBudget)} · Scoutniveau ${S.scout.toFixed(1)}</div></div><button class=ghost onclick="dialogue('manager')">Spørg manager</button></div><input class=input style="margin-top:10px" placeholder="Søg spiller eller position..." oninput="this.dataset.q=this.value;document.getElementById('targets').innerHTML=transferRows(transferSearch(this.value))"><div id=targets class=list style="margin-top:10px">${transferRows(list)}</div></div><div class=section><div class=card><h2>Transferassistance</h2><div class=two><div class=item><b>Bedste værdi</b><br><span class=muted>Prioritér spillere 18–23 med høj potentiale/markedsværdi.</span></div><div class=item><b>Budgetregel</b><br><span class=muted>Undgå at bruge mere end 65% af transferbudgettet på én spiller.</span></div></div></div></div>`;
+}
+function transferRows(list){return list.map(p=>`<div class=item><div class=player><div class=avatar>${p.pos}</div><div class=grow><b>${p.name}</b><div class=muted>${p.age} år · ${p.club} · kontrakt ${p.contract} år</div></div><div style=text-align:right><b>${p.ovr}</b><div>${money(p.value)}m</div></div></div><div class=tabs style="margin-top:8px"><button class=small onclick="openModal('<h2>Analyse: ${p.name.replace(/'/g,"")}<\/h2><p>OVR ${p.ovr}, potentiale ${p.pot}, alder ${p.age}. Vurderet som <b>${p.value<15?"god værdi":"premium-target"}</b>.</p><p class=muted>Scoutusikkerhed: ±${Math.max(2,7-S.scout).toFixed(1)} OVR.</p>')">Analyse</button><button class="small primary" onclick="buyPlayer(S.allPlayers.find(x=>x.id==='${p.id}'))">Start forhandling</button></div></div>`).join("")}
+function finance(){
+ const vals=[.7,.82,.65,.92,.88,.78,1.0].map(x=>Math.max(0,S.cash*x));
+ return `<div class=grid><div class="card metric"><div class=label>Cash</div><div class=value>${money(S.cash)}</div><div class=sub>+ sponsor ${money(S.sponsor)}m/år</div></div><div class="card metric"><div class=label>Løn</div><div class=value>${money(S.wages)}</div><div class=sub>budget ${money(S.wageBudget)}</div></div><div class="card metric"><div class=label>Klubværdi</div><div class=value>${money(S.clubValue)}</div><div class=sub>rating ${S.rating.toFixed(2)}</div></div><div class="card metric"><div class=label>FFP</div><div class=value class=${S.cash<0?"bad":"good"}>${S.cash<0?"RISIKO":"OK"}</div><div class=sub>lønomkostning kontrolleret</div></div></div>
+ <div class=section><div class=card><h2>Cash flow</h2><div class=chart>${vals.map(v=>`<div class=barcol style="height:${Math.max(7,Math.min(100,v/(Math.max(1,S.clubValue*.12))*100))}%"></div>`).join("")}</div></div></div>
+ <div class=section><div class=two><div class=card><h2>Indtægter</h2><div class=list><div class=item>TV · ${money(S.clubValue*.035)}m</div><div class=item>Sponsor · ${money(S.sponsor)}m/år</div><div class=item>Billetter · ${money(S.stadium/10000*.7)}m/år</div><div class=item>Merchandise · ${money(S.clubValue*.008*S.merch)}m/år</div></div></div><div class=card><h2>Udgifter</h2><div class=list><div class=item>Spillere · ${money(S.wages)}m/år</div><div class=item>Staff · ${money(S.staff.reduce((a,x)=>a+x.salary,0))}m/år</div><div class=item>Stadion/drift · ${money(S.stadiumLevel*2)}m/år</div></div></div></div></div>
+ <div class=section><div class=card><h2>Kapital</h2><button class=primary onclick="S.cash+=25;S.clubValue*=1.02;addNews('Ejerinvestering','Du har tilført €25m til klubben.');save();render()">Indskyd €25m egenkapital</button> <button onclick="S.cash+=50;S.transferBudget+=10;addNews('Banklån','Klubben har optaget €50m lån.');save();render()">Optag €50m lån</button></div></div>`;
+}
+function club(){
+ return `<div class=two><div class=card><h2>Stadion</h2><div class=logo>🏟️</div><p>${S.stadium.toLocaleString("da-DK")} pladser · niveau ${S.stadiumLevel}/5</p><button class=primary onclick="spend('stadium')">Udvid · €35m</button></div><div class=card><h2>Træningsanlæg</h2><div class=logo>🏋️</div><p>Niveau ${S.training}/5 · påvirker udvikling</p><button class=primary onclick="spend('training')">Opgrader · €18m</button></div><div class=card><h2>Akademi</h2><div class=logo>🌱</div><p>Niveau ${S.academy}/5 · talentproduktion</p><button class=primary onclick="spend('academy')">Opgrader · €22m</button></div><div class=card><h2>Merchandise</h2><div class=logo>👕</div><p>Niveau ${S.merch}/5 · kommerciel vækst</p><button class=primary onclick="spend('merch')">Opgrader · €12m</button></div></div>
+ <div class=section><div class=card><h2>Klubstrategi</h2><div class=three>${["Possession","High Press","Counter Attack","Balanced","Defensive"].map(x=>`<button class="${S.philosophy===x?"primary":""}" onclick="S.philosophy='${x}';addNews('Ny filosofi','Klubben spiller efter en ${x}-filosofi.');save();render()">${x}</button>`).join("")}</div><p class=muted>Filosofien påvirker manager-fit, scouting og den automatiske kampsimulation.</p></div></div>
+ <div class=section><div class=card><h2>Personale</h2><div class=list>${S.staff.map(x=>`<div class=item><div class=row><b>${x.role}</b><span class=pill>${x.quality}</span></div>${x.name} · €${x.salary.toFixed(2)}m/år</div>`).join("")}</div><button class=primary style="margin-top:9px" onclick="hireStaff()">Ansæt ny medarbejder</button></div></div>`;
+}
+function hireStaff(){let roles=["Scout","Analyst","Physio","Commercial Director","Assistant Manager"];let role=roles[Math.floor(Math.random()*roles.length)],q=65+Math.floor(Math.random()*30),sal=.04+q/1500;S.staff.push({role,name:first[Math.floor(Math.random()*first.length)]+" "+last[Math.floor(Math.random()*last.length)],quality:q,salary:sal});S.wages+=sal;addNews("Nyansættelse",`Ny ${role} ansat.`);save();render()}
+function league(){
+ const sorted=[...S.standings].sort((a,b)=>b.p-a.p);return `<div class=card><div class=row><div><h2>${S.league}</h2><div class=muted>Sæson ${S.season}/${String(S.season+1).slice(2)}</div></div><span class=pill>Din placering #${getPosition()}</span></div><table class=table><thead><tr><th>#</th><th>Klub</th><th>P</th><th>V</th><th>U</th><th>T</th></tr></thead><tbody>${sorted.map((x,i)=>`<tr ${x.club===S.club?'style="background:#172c23"':''}><td>${i+1}</td><td><b>${x.club}</b></td><td>${x.p}</td><td>${x.w}</td><td>${x.d}</td><td>${x.l}</td></tr>`).join("")}</tbody></table></div>
+ <div class=section><div class=two><div class=card><h2>Din arv</h2><div class=item>Transferprofit: ${money(S.history.reduce((a,x)=>a+(x.cash||0),0)/20)}m</div><div class=item style="margin-top:7px">Sæsoner: ${S.history.length}</div><div class=item style="margin-top:7px">Stadion: ${S.stadium.toLocaleString("da-DK")}</div></div><div class=card><h2>Karriere</h2>${S.history.length?S.history.slice().reverse().map(h=>`<div class=item><b>${h.season}/${String(h.season+1).slice(2)}</b> · #${h.position} · ${money(h.cash)} cash</div>`).join(""):"<p class=muted>Din første sæson er i gang.</p>"}</div></div></div>`;
+}
+function renderStart(){
+ document.getElementById("app").innerHTML=`<div style="min-height:100vh;display:grid;place-items:center;padding:18px"><div style="width:min(700px,100%)"><div class=card><div style="font-size:48px">⚽</div><h1 style="font-size:34px;margin:5px 0">Football Director</h1><p class=muted>Bliv klubejer, sportsdirektør og økonomichef. Kampe simuleres automatisk — dine beslutninger former klubben.</p><h2>Vælg klub</h2><div class=list>${clubs.map(c=>`<button class=item style="text-align:left" onclick="newGame('${c[0].replace(/'/g,"")}')"><div class=row><div><b>${c[0]}</b><div class=muted>${c[1]} · ${c[2]}</div></div><span class=pill>€${c[3]}m</span></div></button>`).join("")}</div><button class=ghost style="width:100%;margin-top:10px" onclick="if(load())render();else toast('Intet gemt spil')">Fortsæt gemt spil</button></div></div></div>`;
+}
+window.newGame=newGame;window.load=load;window.render=render;window.advance=advance;window.inbox=inbox;window.dialogue=dialogue;window.closeModal=closeModal;window.buyPlayer=buyPlayer;window.sellPlayer=sellPlayer;window.offerContract=offerContract;window.doContract=doContract;window.playerTalk=playerTalk;window.spend=spend;window.hireStaff=hireStaff;window.openModal=openModal;
+if(load())render();else renderStart();
+</script>
+</body>
+</html>
